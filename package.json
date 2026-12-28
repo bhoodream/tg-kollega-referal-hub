@@ -1,0 +1,66 @@
+{
+  "name": "@revolyutsiya/telegram-referal-miniapp",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*"
+  ],
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "type-check": "tsc --noEmit",
+    "build": "astro build",
+    "preview": "astro preview",
+    "test": "vitest run",
+    "db:migrate": "node --env-file-if-exists=.env scripts/db-migrate.mjs",
+    "db:migrate:dry": "node --env-file-if-exists=.env scripts/db-migrate.mjs --dry-run",
+    "db:seed:generate": "node scripts/generate-dictionary-seed.mjs",
+    "db:seed:check": "node scripts/generate-dictionary-seed.mjs --check",
+    "generate:dev-init-data": "tsx scripts/generateDevInitData.mjs",
+    "seed:demo": "tsx scripts/seedDemoHubData.mjs",
+    "purge:demo": "tsx scripts/purgeDemoHubData.mjs",
+    "register:bot-commands": "tsx scripts/registerBotCommands.mjs",
+    "register:bot-webhook": "tsx scripts/registerBotWebhook.ts",
+    "bot:chat-id": "node scripts/getBotChatId.mjs"
+  },
+  "dependencies": {
+    "@astrojs/node": "11.1.14",
+    "@astrojs/react": "7.1.9",
+    "@fontsource-variable/ibm-plex-sans": "5.2.8",
+    "@revolyutsiya/icons": "*",
+    "@revolyutsiya/toolkit": "*",
+    "@revolyutsiya/uikit": "*",
+    "@tailwindcss/vite": "4.1.18",
+    "@tanstack/react-query": "5.101.2",
+    "@telegram-apps/sdk": "3.11.8",
+    "@tma.js/init-data-node": "2.0.8",
+    "astro": "7.4.14",
+    "embla-carousel-react": "8.6.0",
+    "lucide-react": "1.17.0",
+    "nprogress": "0.2.0",
+    "pg": "^8.23.1",
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "react-hook-form": "7.80.0",
+    "sonner": "2.0.7",
+    "tailwindcss": "4.1.18",
+    "undici": "8.14.0"
+  },
+  "devDependencies": {
+    "@testing-library/jest-dom": "6.9.1",
+    "@testing-library/react": "16.3.2",
+    "@types/nprogress": "0.2.3",
+    "@types/pg": "8.23.1",
+    "@types/react": "19.2.13",
+    "@types/react-dom": "19.2.3",
+    "@typescript-eslint/parser": "8.54.0",
+    "dotenv": "17.4.0",
+    "happy-dom": "20.9.0",
+    "tsx": "^4.23.15",
+    "typescript": "5.7.3",
+    "vitest": "4.1.6"
+  }
+}

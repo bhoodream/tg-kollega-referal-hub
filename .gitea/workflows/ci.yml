@@ -1,0 +1,60 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  # PR: отменяем устаревший прогон ветки; push в main — фиксированная группа.
+  group: ${{ gitea.event_name == 'push' && 'ci-main' || format('ci-pr-{0}', gitea.ref) }}
+  cancel-in-progress: ${{ gitea.event_name == 'pull_request' }}
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_DB: kollega_integ
+          POSTGRES_USER: hub
+          POSTGRES_PASSWORD: hub
+        options: >-
+          --health-cmd "pg_isready -U hub -d kollega_integ"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm ci --prefer-offline --no-audit --no-fund
+
+      - name: Type check
+        run: npx tsc --noEmit
+
+      - name: Resolve TEST_DATABASE_URL
+        run: |
+          # Интеграционный тест миграций (junction single-PK, issue #8) гоняется
+          # против одноразовой базы сервис-контейнера. Адрес зависит от режима
+          # раннера: docker-режим достаёт сервис по имени postgres:5432,
+          # VM-режим — по localhost:5432. Пробник выбирает живой адрес; если ни
+          # один не отвечает, тест скипается мягко (без переменной).
+          if timeout 3 bash -c '</dev/tcp/127.0.0.1/5432' 2>/dev/null; then
+            echo "TEST_DATABASE_URL=postgres://hub:hub@127.0.0.1:5432/kollega_integ" >> "$GITHUB_ENV"
+          elif timeout 3 bash -c '</dev/tcp/postgres/5432' 2>/dev/null; then
+            echo "TEST_DATABASE_URL=postgres://hub:hub@postgres:5432/kollega_integ" >> "$GITHUB_ENV"
+          else
+            echo "::warning::Postgres service unreachable (127.0.0.1:5432 and postgres:5432); integration test will skip"
+          fi
+
+      - name: Tests
+        # Integ-тесты делят один TEST_DATABASE_URL и drop schema public;
+        # vitest 4.1.6 не читает VITEST_FILE_PARALLELISM / VITEST_MAX_WORKERS.
+        run: npm test -- --no-file-parallelism

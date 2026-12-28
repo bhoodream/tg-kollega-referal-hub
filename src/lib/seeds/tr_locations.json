@@ -1,0 +1,4 @@
+[
+  { "name": "РФ", "slug": "rf", "status": "published", "sort": 1 },
+  { "name": "Глобал", "slug": "global", "status": "published", "sort": 2 }
+]

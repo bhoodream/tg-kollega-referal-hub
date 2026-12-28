@@ -1,0 +1,8 @@
+[
+  { "name": "Intern", "slug": "intern", "status": "published", "sort": 1 },
+  { "name": "Junior", "slug": "junior", "status": "published", "sort": 2 },
+  { "name": "Middle", "slug": "middle", "status": "published", "sort": 3 },
+  { "name": "Senior", "slug": "senior", "status": "published", "sort": 4 },
+  { "name": "Lead", "slug": "lead", "status": "published", "sort": 5 },
+  { "name": "Principal", "slug": "principal", "status": "published", "sort": 6 }
+]

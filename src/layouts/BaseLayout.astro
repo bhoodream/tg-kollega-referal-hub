@@ -1,0 +1,45 @@
+---
+import '../styles/global.css'
+import { ClientRouter } from 'astro:transitions'
+import ThemeBridge from '../components/astro/ThemeBridge.astro'
+import ProgressBar from '../components/astro/ProgressBar.astro'
+
+type Props = {
+  title?: string
+}
+
+const { title = 'Коллега³' } = Astro.props
+---
+
+<!doctype html>
+<html lang="ru" transition:animate="none">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f4f6fa" />
+    <title>{title}</title>
+    <script src="https://telegram.org/js/telegram-web-app.js" is:inline></script>
+  </head>
+  <body>
+    <slot />
+    <ThemeBridge />
+    <ClientRouter />
+    <script>
+      import { shouldScrollToTopAfterSwap } from '@revolyutsiya/toolkit/shouldScrollToTopAfterSwap'
+
+      let scrollToTop = false
+      document.addEventListener('astro:before-swap', (event) => {
+        const swap = event as Event & { navigationType?: string; to?: URL }
+        scrollToTop = shouldScrollToTopAfterSwap({
+          navigationType: swap.navigationType ?? 'push',
+          hash: swap.to?.hash ?? '',
+        })
+      })
+      document.addEventListener('astro:after-swap', () => {
+        if (scrollToTop) window.scrollTo(0, 0)
+      })
+    </script>
+    <ProgressBar />
+  </body>
+</html>

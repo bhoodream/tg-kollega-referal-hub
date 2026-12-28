@@ -1,0 +1,113 @@
+{
+  "name": "@revolyutsiya/uikit",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./Select": {
+      "import": "./src/Select.tsx",
+      "types": "./src/Select.tsx"
+    },
+    "./MultiSelectAutocomplete": {
+      "import": "./src/MultiSelectAutocomplete.tsx",
+      "types": "./src/MultiSelectAutocomplete.tsx"
+    },
+    "./AnchoredPopover": {
+      "import": "./src/AnchoredPopover.tsx",
+      "types": "./src/AnchoredPopover.tsx"
+    },
+    "./useDropdownDismiss": {
+      "import": "./src/useDropdownDismiss.ts",
+      "types": "./src/useDropdownDismiss.ts"
+    },
+    "./isAnchoredPopoverOpen": {
+      "import": "./src/isAnchoredPopoverOpen.ts",
+      "types": "./src/isAnchoredPopoverOpen.ts"
+    },
+    "./AppDialog": {
+      "import": "./src/AppDialog.tsx",
+      "types": "./src/AppDialog.tsx"
+    },
+    "./ConfirmDialog": {
+      "import": "./src/ConfirmDialog.tsx",
+      "types": "./src/ConfirmDialog.tsx"
+    },
+    "./HelpTrigger": {
+      "import": "./src/HelpTrigger.tsx",
+      "types": "./src/HelpTrigger.tsx"
+    },
+    "./HelpDialog": {
+      "import": "./src/HelpDialog.tsx",
+      "types": "./src/HelpDialog.tsx"
+    },
+    "./AppToaster": {
+      "import": "./src/AppToaster.tsx",
+      "types": "./src/AppToaster.tsx"
+    },
+    "./SkeletonBlock": {
+      "import": "./src/SkeletonBlock.tsx",
+      "types": "./src/SkeletonBlock.tsx"
+    },
+    "./ThemeToggleButton": {
+      "import": "./src/ThemeToggleButton.tsx",
+      "types": "./src/ThemeToggleButton.tsx"
+    },
+    "./modalLayer": {
+      "import": "./src/modalLayer.ts",
+      "types": "./src/modalLayer.ts"
+    },
+    "./useModalState": {
+      "import": "./src/useModalState.ts",
+      "types": "./src/useModalState.ts"
+    },
+    "./AnchorTooltip": {
+      "import": "./src/AnchorTooltip.tsx",
+      "types": "./src/AnchorTooltip.tsx"
+    },
+    "./FloatingTooltip": {
+      "import": "./src/FloatingTooltip.tsx",
+      "types": "./src/FloatingTooltip.tsx"
+    },
+    "./TooltipShell": {
+      "import": "./src/TooltipShell.tsx",
+      "types": "./src/TooltipShell.tsx"
+    },
+    "./useTooltipPosition": {
+      "import": "./src/useTooltipPosition.ts",
+      "types": "./src/useTooltipPosition.ts"
+    },
+    "./tooltipBoundary": {
+      "import": "./src/tooltipBoundary.ts",
+      "types": "./src/tooltipBoundary.ts"
+    },
+    "./tooltipStyles": {
+      "import": "./src/tooltipStyles.ts",
+      "types": "./src/tooltipStyles.ts"
+    }
+  },
+  "scripts": {
+    "type-check": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "react": ">=19",
+    "react-dom": ">=19"
+  },
+  "dependencies": {
+    "@floating-ui/react-dom": "2.1.8",
+    "@radix-ui/react-dialog": "1.1.15",
+    "@radix-ui/react-dismissable-layer": "1.1.11",
+    "sonner": "2.0.7"
+  },
+  "devDependencies": {
+    "@testing-library/react": "16.3.2",
+    "@testing-library/user-event": "14.6.1",
+    "@types/react": "19.2.13",
+    "@types/react-dom": "19.2.3",
+    "happy-dom": "20.9.0",
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "typescript": "5.7.3",
+    "vitest": "4.1.6"
+  }
+}

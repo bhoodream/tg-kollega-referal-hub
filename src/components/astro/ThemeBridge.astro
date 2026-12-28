@@ -1,0 +1,70 @@
+---
+---
+
+<script is:inline>
+  ;(() => {
+    const STORAGE_KEY = 'tr-theme'
+    const THEME_COLOR = { light: '#f4f6fa', dark: '#12141a' }
+
+    function resolveTheme() {
+      let stored = null
+      try {
+        const value = localStorage.getItem(STORAGE_KEY)
+        stored = value === 'light' || value === 'dark' ? value : null
+      } catch {
+        stored = null
+      }
+
+      const telegramScheme = window.Telegram?.WebApp?.colorScheme
+      if (!stored && (telegramScheme === 'light' || telegramScheme === 'dark')) {
+        return telegramScheme
+      }
+
+      const systemDark = window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false
+      return stored ?? (systemDark ? 'dark' : 'light')
+    }
+
+    function applyThemeToRoot(root, theme) {
+      root.classList.add('disable-transitions')
+      root.classList.toggle('dark', theme === 'dark')
+      root.dataset.theme = theme
+      const meta = root.ownerDocument?.querySelector('meta[name="theme-color"]')
+      if (meta) {
+        meta.setAttribute('content', THEME_COLOR[theme])
+      }
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          root.classList.remove('disable-transitions')
+        })
+      })
+    }
+
+    applyThemeToRoot(document.documentElement, resolveTheme())
+
+    document.addEventListener('astro:before-swap', (event) => {
+      const swapEvent = event
+      if (!('newDocument' in swapEvent) || !swapEvent.newDocument) return
+      applyThemeToRoot(swapEvent.newDocument.documentElement, resolveTheme())
+    })
+  })()
+</script>
+<script>
+  import { initTheme } from '../../lib/theme'
+  import { initTelegramChrome } from '../../lib/telegramChrome'
+
+  const GLOBAL_KEY = '__trThemeBridge'
+  const w = window as unknown as Record<string, unknown>
+
+  const run = () => {
+    initTheme()
+    initTelegramChrome()
+  }
+
+  if (!w[GLOBAL_KEY]) {
+    w[GLOBAL_KEY] = { run }
+    run()
+    document.addEventListener('astro:after-swap', run)
+  } else {
+    ;(w[GLOBAL_KEY] as { run: () => void }).run()
+  }
+</script>

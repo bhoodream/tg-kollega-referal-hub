@@ -1,0 +1,24 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro'
+import { AppShell } from './AppShell'
+import { getHubPublicConfig } from '../lib/hubConfig'
+import type { AppTab } from '../lib/constants'
+
+type Props = {
+  tab: AppTab
+  tabLabel: string
+}
+
+const { tab, tabLabel } = Astro.props
+const hubConfig = await getHubPublicConfig()
+const title = `${tabLabel} | ${hubConfig.branding.name}`
+---
+
+<BaseLayout title={title}>
+  <AppShell
+    client:only="react"
+    tab={tab}
+    initialHubConfig={hubConfig}
+    transition:persist="app-shell"
+  />
+</BaseLayout>

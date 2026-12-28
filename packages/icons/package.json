@@ -1,0 +1,64 @@
+{
+  "name": "@revolyutsiya/icons",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./createAppIcon": {
+      "import": "./src/createAppIcon.tsx",
+      "types": "./src/createAppIcon.tsx"
+    },
+    "./createIconButton": {
+      "import": "./src/createIconButton.tsx",
+      "types": "./src/createIconButton.tsx"
+    },
+    "./createIconLabel": {
+      "import": "./src/createIconLabel.tsx",
+      "types": "./src/createIconLabel.tsx"
+    },
+    "./createLandingIconNodeRegistry": {
+      "import": "./src/createLandingIconNodeRegistry.ts",
+      "types": "./src/createLandingIconNodeRegistry.ts"
+    },
+    "./iconSizeClass": {
+      "import": "./src/iconSizeClass.ts",
+      "types": "./src/iconSizeClass.ts"
+    },
+    "./lucideIconNode": {
+      "import": "./src/lucideIconNode.ts",
+      "types": "./src/lucideIconNode.ts"
+    },
+    "./renderLandingIconSvg": {
+      "import": "./src/renderLandingIconSvg.ts",
+      "types": "./src/renderLandingIconSvg.ts"
+    },
+    "./StarRow": {
+      "import": "./src/StarRow.tsx",
+      "types": "./src/StarRow.tsx"
+    },
+    "./lucideIconNodes": {
+      "import": "./src/lucideIconNodes.mjs",
+      "types": "./src/lucideIconNodes.d.ts"
+    }
+  },
+  "scripts": {
+    "type-check": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "lucide-react": "1.17.0",
+    "react": ">=19"
+  },
+  "devDependencies": {
+    "@testing-library/react": "16.3.2",
+    "@types/react": "19.2.13",
+    "happy-dom": "20.9.0",
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "typescript": "5.7.3",
+    "vitest": "4.1.6"
+  },
+  "dependencies": {
+    "lucide-react": "1.17.0"
+  }
+}

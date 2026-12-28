@@ -1,0 +1,27 @@
+Коллега³ — Telegram Referral Hub
+Copyright 2026 bhoodream
+
+Этот продукт содержит код, написанный в рамках проекта «Коллега³»
+(лицензия Apache-2.0, см. LICENSE), включая вендоренные пакеты:
+
+- @revolyutsiya/toolkit — общие утилиты
+- @revolyutsiya/uikit — UI-компоненты
+- @revolyutsiya/icons — набор иконок
+
+и использует следующие сторонние компоненты (полный список зависимостей и их
+версии — в package-lock.json):
+
+- Astro (MIT), @astrojs/node, @astrojs/react (MIT) — серверный рендеринг
+- React, React DOM (MIT) — UI
+- Tailwind CSS (MIT), @tailwindcss/vite (MIT) — стили
+- @tanstack/react-query (MIT) — клиент данных
+- embla-carousel-react (MIT), sonner (MIT), lucide-react (ISC) — UI-библиотеки
+- @fontsource-variable/ibm-plex-sans — шрифт IBM Plex Sans (SIL OFL 1.1)
+- @telegram-apps/sdk (MIT), @tma.js/init-data-node (MIT) — интеграция с Telegram
+- undici (MIT) — HTTP-клиент (в т.ч. прокси до Telegram Bot API)
+- pg (MIT) — драйвер PostgreSQL для миграций
+- TypeScript (Apache-2.0), vitest (MIT), happy-dom (MIT), tsx (MIT),
+  @testing-library/react (MIT), @testing-library/jest-dom (MIT),
+  dotenv (BSD-2-Clause) — инструменты разработки
+
+PostgreSQL 18 запускается как docker-образ (postgres:18-alpine, PostgreSQL License).

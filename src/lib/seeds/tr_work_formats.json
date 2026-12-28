@@ -1,0 +1,5 @@
+[
+  { "name": "Удалённо", "slug": "remote", "status": "published", "sort": 1 },
+  { "name": "Гибрид", "slug": "hybrid", "status": "published", "sort": 2 },
+  { "name": "Офис", "slug": "office", "status": "published", "sort": 3 }
+]

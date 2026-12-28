@@ -1,0 +1,68 @@
+# Self-host stack for the Telegram Referral Hub ("Коллега³") — one `docker compose up -d`.
+# Requires a filled .env next to this file (see .env.example). No Coolify-specific vars.
+#
+# Long-lived services: postgres, app.
+# One-shot services: migrate (applies the SQL migrations; re-runs are no-ops).
+services:
+  postgres:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-hub}
+      POSTGRES_USER: ${POSTGRES_USER:-hub}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      # postgres:18 layout: mount at /var/lib/postgresql, PGDATA lands in a
+      # versioned subdirectory (18/docker), keeping pg_upgrade in-place usable.
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-hub} -d ${POSTGRES_DB:-hub}"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 10s
+  # Applies migrations/*.sql once; recorded in schema_migrations, re-runs are no-ops.
+  migrate:
+    build:
+      context: .
+      dockerfile: Dockerfile.migrate
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      # libpq fields, not a URL: / : @ # ? % in the password must stay out of DATABASE_URL.
+      PGHOST: postgres
+      PGPORT: 5432
+      PGUSER: ${POSTGRES_USER:-hub}
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      PGDATABASE: ${POSTGRES_DB:-hub}
+    restart: "no"
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    env_file:
+      - .env
+    environment:
+      # libpq fields, not a URL: / : @ # ? % in the password must stay out of DATABASE_URL.
+      PGHOST: postgres
+      PGPORT: 5432
+      PGUSER: ${POSTGRES_USER:-hub}
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      PGDATABASE: ${POSTGRES_DB:-hub}
+    ports:
+      - "${APP_PORT:-8080}:4324"
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('node:net').connect(4324, '127.0.0.1').on('connect', () => process.exit(0)).on('error', () => process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+volumes:
+  pgdata:
