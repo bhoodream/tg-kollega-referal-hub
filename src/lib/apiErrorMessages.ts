@@ -1,8 +1,13 @@
 import { ApiClientError } from './apiClient'
+import { buildCvUrlHint } from './cvUrlAllowlist'
 
 const DIRECTUS_PERMISSION_PATTERN = /permission to access (field|collection)/i
 const FORBIDDEN_PATTERN = /^Forbidden$/i
 const READONLY_PATTERN = /только для чтения/i
+const CV_FIELD_PATTERN = /cv/i
+
+const cvUrlPolicyMessage = (fieldLabel: string, fallback: string): string =>
+  CV_FIELD_PATTERN.test(fieldLabel) ? buildCvUrlHint() : fallback
 
 const POLICY_MESSAGE_PATTERNS: Array<{ pattern: RegExp; message: string | ((match: RegExpMatchArray) => string) }> = [
   {
@@ -48,15 +53,15 @@ const POLICY_MESSAGE_PATTERNS: Array<{ pattern: RegExp; message: string | ((matc
   },
   {
     pattern: /^(.+) must use https$/,
-    message: (match) => `${match[1]} должен начинаться с https://`,
+    message: (match) => cvUrlPolicyMessage(match[1], `${match[1]} должен начинаться с https://`),
   },
   {
     pattern: /^(.+) host is not allowed$/,
-    message: (match) => `${match[1]} должен вести на разрешённый хост`,
+    message: (match) => cvUrlPolicyMessage(match[1], `${match[1]} должен вести на разрешённый хост`),
   },
   {
     pattern: /^(.+) must be a valid URL$/,
-    message: (match) => `${match[1]} должен быть корректной ссылкой`,
+    message: (match) => cvUrlPolicyMessage(match[1], `${match[1]} должен быть корректной ссылкой`),
   },
   {
     pattern: /^Cannot change request status from (.+) to (.+)$/,

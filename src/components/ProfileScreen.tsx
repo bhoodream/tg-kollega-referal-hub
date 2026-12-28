@@ -4,7 +4,7 @@ import { mapApiErrorMessage } from '../lib/apiErrorMessages'
 import type { SearchStatus } from '../lib/types'
 import { APP_TOAST_MESSAGES } from '../lib/toastMessages'
 import { useHubConfig, useHubPolicies } from '../context/HubConfigContext'
-import { isAllowedCvUrl, readConfiguredCvHosts } from '../lib/cvUrlAllowlist'
+import { buildCvUrlHint, isAllowedCvUrl, readConfiguredCvHosts } from '../lib/cvUrlAllowlist'
 import { DictionarySelect } from './DictionarySelect'
 import { MultiDictionarySelect } from './MultiDictionarySelect'
 import { useAppSession } from '../context/AppSessionContext'
@@ -304,20 +304,23 @@ export const ProfileScreen: React.FC = () => {
                       trimmed &&
                       !isAllowedCvUrl(trimmed, readConfiguredCvHosts(allowedCvHosts))
                     ) {
-                      return 'Ссылка на резюме должна вести на разрешённый хост'
+                      return buildCvUrlHint()
                     }
                     return true
                   },
                 }}
                 render={({ field, fieldState }) => (
-                  <AppInput
-                    {...field}
-                    label="Ссылка на резюме"
-                    error={fieldState.error?.message}
-                    disabled={readonly || isSaving}
-                    maxLength={policies.content.url}
-                    placeholder="https:// (опционально)"
-                  />
+                  <div>
+                    <AppInput
+                      {...field}
+                      label="Ссылка на резюме"
+                      error={fieldState.error?.message}
+                      disabled={readonly || isSaving}
+                      maxLength={policies.content.url}
+                      placeholder="https:// (опционально)"
+                    />
+                    <p className="mt-1 text-xs text-ink-muted">{buildCvUrlHint()}</p>
+                  </div>
                 )}
               />
               <Controller

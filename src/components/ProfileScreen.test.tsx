@@ -58,6 +58,14 @@ vi.mock('./ProfileThemeSettings', () => ({
   ProfileThemeSettings: () => null,
 }))
 
+vi.mock('./DictionarySelect', () => ({
+  DictionarySelect: () => null,
+}))
+
+vi.mock('./MultiDictionarySelect', () => ({
+  MultiDictionarySelect: () => null,
+}))
+
 const hubConfig: HubPublicConfig = {
   branding: { name: 'Hub', tagline: 't', greeting: 'g' },
   appMode: 'normal',
@@ -84,5 +92,27 @@ describe('ProfileScreen', () => {
     expect(screen.queryByRole('button', { name: 'Добавить данные для отклика' })).toBeNull()
     expect(screen.queryByLabelText('Заголовок профиля')).toBeNull()
     expect(saveMutateAsync).not.toHaveBeenCalled()
+  })
+
+  it('shows a cv url hint with https and allowed hosts under the resume field', () => {
+    queryState.data = {
+      id: 'profile-1',
+      member: 'member-1',
+      headline: 'Backend dev',
+      role: { id: 'role-1', name: 'Backend' },
+    } as never
+    queryState.isLoading = false
+    queryState.isError = false
+    queryState.error = null
+
+    render(
+      <HubConfigContext.Provider value={hubConfig}>
+        <ProfileScreen />
+      </HubConfigContext.Provider>,
+    )
+
+    const hint = screen.getByText(/Ссылка на резюме должна начинаться с https/)
+    expect(hint.textContent).toContain('hh.ru')
+    expect(hint.textContent).toContain('настроенного администратором')
   })
 })

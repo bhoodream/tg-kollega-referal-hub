@@ -14,15 +14,30 @@ DOCKER_VERSION="${DOCKER_VERSION:-28.5.1}"
 BUILDX_VERSION="${BUILDX_VERSION:-v0.39.1}"
 
 install_docker() {
+  host_arch=$(uname -m)
+  case "$host_arch" in
+    x86_64 | amd64)
+      docker_arch=x86_64
+      buildx_arch=linux-amd64
+      ;;
+    aarch64 | arm64)
+      docker_arch=aarch64
+      buildx_arch=linux-arm64
+      ;;
+    *)
+      echo "unsupported arch: $host_arch" >&2
+      exit 1
+      ;;
+  esac
   if command -v docker >/dev/null 2>&1 && docker version >/dev/null 2>&1; then
     echo "docker CLI already present"
   else
-    curl -fsSL "https://download.docker.com/linux/static/stable/x86_64/docker-$DOCKER_VERSION.tgz" \
+    curl -fsSL "https://download.docker.com/linux/static/stable/${docker_arch}/docker-$DOCKER_VERSION.tgz" \
       | tar xz -C /usr/local/bin --strip-components=1 docker/docker
   fi
   if [ ! -x /usr/local/lib/docker/cli-plugins/docker-buildx ]; then
     mkdir -p /usr/local/lib/docker/cli-plugins
-    curl -fsSL "https://github.com/docker/buildx/releases/download/$BUILDX_VERSION/buildx-$BUILDX_VERSION.linux-amd64" \
+    curl -fsSL "https://github.com/docker/buildx/releases/download/$BUILDX_VERSION/buildx-$BUILDX_VERSION.${buildx_arch}" \
       -o /usr/local/lib/docker/cli-plugins/docker-buildx
     chmod +x /usr/local/lib/docker/cli-plugins/docker-buildx
   fi

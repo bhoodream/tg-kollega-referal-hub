@@ -105,6 +105,18 @@ export const MultiSelectAutocomplete = forwardRef<HTMLInputElement, MultiSelectA
     const selectedItems = value.map((itemId) => itemById.get(itemId) ?? { id: itemId, label: itemId })
     const showCreateRow = creatable && Boolean(trimmedQuery)
     const showEmptyText = filteredItems.length === 0 && !showCreateRow
+    const selectedLabelSet = new Set(
+      selectedItems.map((item) => item.label.toLowerCase()),
+    )
+    // Enter with a non-empty typed value adds it via the same «Добавить» path
+    // (handleCreateClick) when there is nothing to activate in the panel and
+    // the typed text does not match an already selected chip.
+    const canAddTypedValue =
+      creatable &&
+      Boolean(onCreate) &&
+      Boolean(trimmedQuery) &&
+      filteredItems.length === 0 &&
+      !selectedLabelSet.has(normalizedQuery)
 
     const optionKeys = [
       ...filteredItems.map((item) => item.id),
@@ -237,7 +249,16 @@ export const MultiSelectAutocomplete = forwardRef<HTMLInputElement, MultiSelectA
       if (event.key === 'Enter') {
         if (isOpen && optionKeys.length > 0) {
           event.preventDefault()
-          activateHighlighted()
+          if (highlightedIndex >= 0) {
+            activateHighlighted()
+          } else if (canAddTypedValue) {
+            handleCreateClick()
+          }
+          return
+        }
+        if (canAddTypedValue) {
+          event.preventDefault()
+          handleCreateClick()
         }
         return
       }

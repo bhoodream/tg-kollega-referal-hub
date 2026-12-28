@@ -68,3 +68,6 @@ export const readOpenableCvUrl = (
 export const readConfiguredCvHosts = (
   hosts: readonly string[] | undefined,
 ): readonly string[] => (hosts && hosts.length > 0 ? hosts : DEFAULT_ALLOWED_CV_HOSTS)
+
+export const buildCvUrlHint = (): string =>
+  `Ссылка на резюме должна начинаться с https:// и вести на один из разрешённых хостов: ${DEFAULT_ALLOWED_CV_HOSTS.join(', ')} (или хост из списка, настроенного администратором)`

@@ -60,6 +60,39 @@ describe('mapApiErrorMessage', () => {
     expect(mapApiErrorMessage({}, 'fallback')).toBe('fallback')
   })
 
+  it('localizes CV host error with https requirement and allowed hosts', () => {
+    const message = mapApiErrorMessage(
+      new ApiClientError('CV URL host is not allowed', 400),
+      'fallback',
+    )
+    expect(message).toContain('https')
+    expect(message).toContain('hh.ru')
+  })
+
+  it('localizes CV https error with the allowed hosts list', () => {
+    const message = localizePolicyMessage('CV URL must use https')
+    expect(message).toContain('https')
+    expect(message).toContain('hh.ru')
+  })
+
+  it('localizes CV invalid URL error with the allowed hosts list', () => {
+    const message = localizePolicyMessage('CV URL must be a valid URL')
+    expect(message).toContain('https')
+    expect(message).toContain('hh.ru')
+  })
+
+  it('keeps non-CV url policy errors short', () => {
+    expect(localizePolicyMessage('Profile URL must use https')).toBe(
+      'Profile URL должен начинаться с https://',
+    )
+    expect(localizePolicyMessage('Profile URL host is not allowed')).toBe(
+      'Profile URL должен вести на разрешённый хост',
+    )
+    expect(localizePolicyMessage('Profile URL must be a valid URL')).toBe(
+      'Profile URL должен быть корректной ссылкой',
+    )
+  })
+
   it('does not localize removed CV upload policy messages', () => {
     const uploadEraMessages = [
       'You can upload at most 3 CV files per day',

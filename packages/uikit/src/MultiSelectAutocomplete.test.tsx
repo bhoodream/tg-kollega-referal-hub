@@ -1,4 +1,4 @@
-import { cleanup, render, screen, within } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { MultiSelectAutocomplete } from './MultiSelectAutocomplete'
@@ -156,6 +156,147 @@ describe('MultiSelectAutocomplete', () => {
     await user.click(screen.getByRole('option', { name: 'Добавить «Delta»' }))
 
     expect(input.value).toBe('Delta')
+  })
+
+  it('Enter adds typed value when only the create row is shown and nothing is highlighted', async () => {
+    const user = userEvent.setup()
+    const onCreate = vi.fn()
+
+    render(
+      <MultiSelectAutocomplete
+        items={items}
+        value={[]}
+        onChange={() => {}}
+        creatable
+        onCreate={onCreate}
+        ariaLabel="Tags"
+      />,
+    )
+
+    const input = screen.getByRole('combobox', { name: 'Tags' })
+    await user.click(input)
+    await user.type(input, 'Delta')
+    expect(screen.getByRole('option', { name: 'Добавить «Delta»' })).toBeTruthy()
+    await user.keyboard('{Enter}')
+
+    expect(onCreate).toHaveBeenCalledWith('Delta')
+  })
+
+  it('Enter adds typed value while the dropdown is closed', async () => {
+    const user = userEvent.setup()
+    const onCreate = vi.fn()
+
+    render(
+      <MultiSelectAutocomplete
+        items={items}
+        value={[]}
+        onChange={() => {}}
+        creatable
+        onCreate={onCreate}
+        ariaLabel="Tags"
+      />,
+    )
+
+    const input = screen.getByRole('combobox', { name: 'Tags' })
+    await user.click(input)
+    await user.type(input, 'Delta')
+    await user.keyboard('{Escape}')
+    expect(screen.queryByRole('listbox')).toBeNull()
+    fireEvent.keyDown(input, { key: 'Enter' })
+
+    expect(onCreate).toHaveBeenCalledWith('Delta')
+  })
+
+  it('ArrowDown then Enter activates the highlighted create row', async () => {
+    const user = userEvent.setup()
+    const onCreate = vi.fn()
+
+    render(
+      <MultiSelectAutocomplete
+        items={items}
+        value={[]}
+        onChange={() => {}}
+        creatable
+        onCreate={onCreate}
+        ariaLabel="Tags"
+      />,
+    )
+
+    const input = screen.getByRole('combobox', { name: 'Tags' })
+    await user.click(input)
+    await user.type(input, 'Delta')
+    await user.keyboard('{ArrowDown}{Enter}')
+
+    expect(onCreate).toHaveBeenCalledWith('Delta')
+  })
+
+  it('Enter does not duplicate a value matching an already selected chip', async () => {
+    const user = userEvent.setup()
+    const onCreate = vi.fn()
+    const onChange = vi.fn()
+
+    render(
+      <MultiSelectAutocomplete
+        items={items}
+        value={['a']}
+        onChange={onChange}
+        creatable
+        onCreate={onCreate}
+        ariaLabel="Tags"
+      />,
+    )
+
+    const input = screen.getByRole('combobox', { name: 'Tags' })
+    await user.click(input)
+    await user.type(input, 'Alpha')
+    await user.keyboard('{Enter}')
+
+    expect(onCreate).not.toHaveBeenCalled()
+    expect(onChange).not.toHaveBeenCalled()
+  })
+
+  it('Enter does not create when typed text matches a selected chip whose id is not listed', async () => {
+    const user = userEvent.setup()
+    const onCreate = vi.fn()
+
+    render(
+      <MultiSelectAutocomplete
+        items={items}
+        value={['Custom']}
+        onChange={() => {}}
+        creatable
+        onCreate={onCreate}
+        ariaLabel="Tags"
+      />,
+    )
+
+    const input = screen.getByRole('combobox', { name: 'Tags' })
+    await user.click(input)
+    await user.type(input, 'Custom')
+    await user.keyboard('{Enter}')
+
+    expect(onCreate).not.toHaveBeenCalled()
+  })
+
+  it('Enter without highlight does nothing when the component is not creatable', async () => {
+    const user = userEvent.setup()
+    const onChange = vi.fn()
+
+    render(
+      <MultiSelectAutocomplete
+        items={items}
+        value={[]}
+        onChange={onChange}
+        ariaLabel="Tags"
+      />,
+    )
+
+    const input = screen.getByRole('combobox', { name: 'Tags' })
+    await user.click(input)
+    await user.type(input, 'zzz')
+    await user.keyboard('{Enter}')
+
+    expect(onChange).not.toHaveBeenCalled()
   })
 
   it('Backspace on empty query removes last chip', async () => {

@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { HubConfigContext } from '../context/HubConfigContext'
 import { ApiClientError } from '../lib/apiClient'
 import {
@@ -9,7 +9,7 @@ import {
   type HubPublicConfig,
 } from '../lib/hubConfig'
 import { openExternalLink } from '../lib/telegramChrome'
-import type { MemberDetailEntry } from '../lib/types'
+import type { MemberDetailEntry, SessionResponse } from '../lib/types'
 import { toast } from './AppToaster'
 import { MemberDetailScreen } from './MemberDetailScreen'
 
@@ -25,12 +25,20 @@ vi.mock('../hooks/useMemberDetailQuery', () => ({
   useMemberDetailQuery: () => queryState,
 }))
 
+const stackState = vi.hoisted(() => ({
+  push: vi.fn(),
+}))
+
+const sessionState = vi.hoisted(() => ({
+  session: null as SessionResponse | null,
+}))
+
 vi.mock('../context/AppStackContext', () => ({
-  useAppStackContext: () => ({ pop: vi.fn(), push: vi.fn() }),
+  useAppStackContext: () => ({ pop: vi.fn(), push: stackState.push }),
 }))
 
 vi.mock('../context/AppSessionContext', () => ({
-  useAppSession: () => ({ session: null }),
+  useAppSession: () => ({ session: sessionState.session }),
 }))
 
 vi.mock('./AppToaster', () => ({
@@ -51,7 +59,7 @@ const hubConfig: HubPublicConfig = {
   allowedCvHosts: ['hh.ru', 'linkedin.com'],
 }
 
-const entryWithCv = (cvUrl: string, experienceYears?: number): MemberDetailEntry => ({
+const entryWithCv = (cvUrl: string, experienceYears?: number, profileUrl?: string): MemberDetailEntry => ({
   member: {
     id: 'member-1',
     telegram_id: 1,
@@ -64,6 +72,7 @@ const entryWithCv = (cvUrl: string, experienceYears?: number): MemberDetailEntry
     headline: 'Backend engineer',
     cv_url: cvUrl,
     experience_years: experienceYears,
+    profile_url: profileUrl ?? null,
   },
   photoUrl: null,
   hasCvFile: true,
@@ -74,8 +83,8 @@ const entryWithCv = (cvUrl: string, experienceYears?: number): MemberDetailEntry
   feedback: [],
 })
 
-const renderScreen = (cvUrl: string, experienceYears?: number) => {
-  queryState.data = entryWithCv(cvUrl, experienceYears)
+const renderScreen = (cvUrl: string, experienceYears?: number, profileUrl?: string) => {
+  queryState.data = entryWithCv(cvUrl, experienceYears, profileUrl)
   queryState.isLoading = false
   queryState.isError = false
   queryState.error = null
@@ -88,6 +97,11 @@ const renderScreen = (cvUrl: string, experienceYears?: number) => {
 }
 
 describe('MemberDetailScreen', () => {
+  beforeEach(() => {
+    stackState.push.mockClear()
+    sessionState.session = null
+  })
+
   it('shows an open-cv button for an allowlisted host without the raw url', async () => {
     const user = userEvent.setup()
     renderScreen('https://hh.ru/resume/ada')
@@ -203,4 +217,60 @@ describe('MemberDetailScreen', () => {
       expect(toast.error).toHaveBeenCalledWith(toastMessage)
     },
   )
+
+  it('shows the edit button for the current member and opens the profile screen', async () => {
+    const user = userEvent.setup()
+    sessionState.session = {
+      member: { id: 'member-1', telegram_id: 1, display_name: 'Ada', role: 'candidate' },
+      profile: null,
+    }
+    renderScreen('https://hh.ru/resume/ada')
+
+    await user.click(screen.getByRole('button', { name: 'Редактировать' }))
+
+    expect(stackState.push).toHaveBeenCalledWith({ id: 'profile' })
+  })
+
+  it('does not show the edit button for another member', () => {
+    sessionState.session = {
+      member: { id: 'member-2', telegram_id: 2, display_name: 'Grace', role: 'candidate' },
+      profile: null,
+    }
+    renderScreen('https://hh.ru/resume/ada')
+
+    expect(screen.queryByRole('button', { name: 'Редактировать' })).toBeNull()
+  })
+
+  it('renders the cv value as a clickable link for an allowlisted host', () => {
+    renderScreen('https://hh.ru/resume/ada')
+
+    const cvLink = screen.getByRole('link', { name: 'hh.ru' })
+    expect(cvLink).toHaveAttribute('href', 'https://hh.ru/resume/ada')
+    expect(cvLink).toHaveAttribute('target', '_blank')
+    expect(cvLink).toHaveAttribute('rel', 'noopener noreferrer')
+  })
+
+  it('keeps the cv value as plain text when the host is outside the allowlist', () => {
+    renderScreen('https://evil.example/phish')
+
+    expect(screen.getByText('Ссылка недоступна')).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'https://evil.example/phish' })).toBeNull()
+    expect(screen.queryByRole('link', { name: 'evil.example' })).toBeNull()
+  })
+
+  it('renders the profile url as a clickable link for a valid https url', () => {
+    renderScreen('https://hh.ru/resume/ada', undefined, 'https://t.me/durov')
+
+    const profileLink = screen.getByRole('link', { name: 'https://t.me/durov' })
+    expect(profileLink).toHaveAttribute('href', 'https://t.me/durov')
+    expect(profileLink).toHaveAttribute('target', '_blank')
+    expect(profileLink).toHaveAttribute('rel', 'noopener noreferrer')
+  })
+
+  it('keeps the profile url as plain text when it is not a valid https url', () => {
+    renderScreen('https://hh.ru/resume/ada', undefined, 'http://t.me/durov')
+
+    expect(screen.getByText('http://t.me/durov')).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'http://t.me/durov' })).toBeNull()
+  })
 })

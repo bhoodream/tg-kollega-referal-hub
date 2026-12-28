@@ -1,12 +1,28 @@
 import { describe, expect, it } from 'vitest'
 import {
   DEFAULT_ALLOWED_CV_HOSTS,
+  buildCvUrlHint,
   isAllowedCvUrl,
   parseAllowedCvHosts,
   readOpenableCvUrl,
 } from './cvUrlAllowlist'
 
 describe('cvUrlAllowlist', () => {
+  describe('buildCvUrlHint', () => {
+    it('mentions https requirement and every default allowed host', () => {
+      const hint = buildCvUrlHint()
+
+      expect(hint).toContain('https')
+      for (const host of DEFAULT_ALLOWED_CV_HOSTS) {
+        expect(hint).toContain(host)
+      }
+    })
+
+    it('mentions the admin-configured host list as an option', () => {
+      expect(buildCvUrlHint()).toContain('настроенного администратором')
+    })
+  })
+
   it('parses a comma-separated host list', () => {
     expect(parseAllowedCvHosts('hh.ru, LinkedIn.com')).toEqual(['hh.ru', 'linkedin.com'])
   })

@@ -41,12 +41,47 @@ type MemberDetailScreenProps = {
   memberId: string
 }
 
-const DetailField: React.FC<{ label: string; value: string }> = ({ label, value }) => (
+const DetailField: React.FC<{ label: string; value: string; href?: string }> = ({
+  label,
+  value,
+  href,
+}) => (
   <div>
     <p className="text-xs font-medium text-ink-muted">{label}</p>
-    <p className="mt-0.5 text-sm text-ink">{value}</p>
+    {href ? (
+      <a
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="mt-0.5 block text-sm text-ink underline decoration-ink-muted/50 underline-offset-2"
+      >
+        {value}
+      </a>
+    ) : (
+      <p className="mt-0.5 text-sm text-ink">{value}</p>
+    )}
   </div>
 )
+
+const readOpenableProfileUrl = (value: string | null | undefined): string | null => {
+  const trimmed = value?.trim() ?? ''
+  if (!trimmed) {
+    return null
+  }
+  try {
+    return new URL(trimmed).protocol === 'https:' ? trimmed : null
+  } catch {
+    return null
+  }
+}
+
+const readCvUrlHost = (value: string): string => {
+  try {
+    return new URL(value).hostname
+  } catch {
+    return value
+  }
+}
 
 export const MemberDetailScreen: React.FC<MemberDetailScreenProps> = ({ memberId }) => {
   const { pop, push } = useAppStackContext()
@@ -106,12 +141,18 @@ export const MemberDetailScreen: React.FC<MemberDetailScreenProps> = ({ memberId
   const skillNames = readMemberProfileSkillNames(profile)
   const hasCvFile = readMemberHasCvFile(entry)
   const openableCvUrl = readOpenableCvUrl(profile?.cv_url, readConfiguredCvHosts(allowedCvHosts))
+  const openableProfileUrl = profile ? readOpenableProfileUrl(profile.profile_url) : null
   const hasOpportunities = entry.opportunities.length > 0
   const hasFeedback = entry.feedback.length > 0
   const isOwnProfile = session?.member
     ? sameRelationId(session.member.id, entry.member.id)
     : false
   const hasMatchingData = hasMatchingProfileData(session?.profile)
+  const editButton = isOwnProfile ? (
+    <AppButton variant="secondary" icon="Pencil" onClick={() => push({ id: 'profile' })}>
+      Редактировать
+    </AppButton>
+  ) : null
 
   return (
     <AppStackScreen title={readMemberDirectoryTitle(entry)} onBack={pop}>
@@ -144,7 +185,16 @@ export const MemberDetailScreen: React.FC<MemberDetailScreenProps> = ({ memberId
                 <DetailField label="Навыки" value={skillNames.join(', ')} />
               ) : null}
               {profile.profile_url ? (
-                <DetailField label="Профиль" value={profile.profile_url} />
+                <DetailField
+                  label="Профиль"
+                  value={profile.profile_url}
+                  href={openableProfileUrl ?? undefined}
+                />
+              ) : null}
+              {hasCvFile && openableCvUrl ? (
+                <DetailField label="Резюме" value={readCvUrlHost(openableCvUrl)} href={openableCvUrl} />
+              ) : hasCvFile ? (
+                <DetailField label="Резюме" value="Ссылка недоступна" />
               ) : null}
               {hasCvFile && openableCvUrl ? (
                 <AppButton
@@ -154,14 +204,16 @@ export const MemberDetailScreen: React.FC<MemberDetailScreenProps> = ({ memberId
                 >
                   Открыть резюме
                 </AppButton>
-              ) : hasCvFile ? (
-                <DetailField label="Резюме" value="Ссылка недоступна" />
               ) : null}
+              {editButton}
             </div>
           </AppCard>
         ) : (
           <AppCard title="Профиль">
-            <p className="text-sm text-ink-muted">Профиль ещё не заполнен</p>
+            <div className="space-y-3">
+              <p className="text-sm text-ink-muted">Профиль ещё не заполнен</p>
+              {editButton}
+            </div>
           </AppCard>
         )}
 
